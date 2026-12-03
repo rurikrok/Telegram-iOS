@@ -34,7 +34,14 @@ public final class MediaAssetsContext: NSObject, PHPhotoLibraryChangeObserver {
     }
     
     public func fetchAssets(_ collection: PHAssetCollection) -> Signal<PHFetchResult<PHAsset>, NoError> {
+        return self.fetchAssets(collection, sortByCreationDate: false)
+    }
+    
+    private func fetchAssets(_ collection: PHAssetCollection, sortByCreationDate: Bool) -> Signal<PHFetchResult<PHAsset>, NoError> {
         let options = PHFetchOptions()
+        if sortByCreationDate {
+            options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        }
         if let assetType = self.assetType {
             options.predicate = NSPredicate(format: "mediaType = %d", assetType.rawValue)
         }
@@ -73,9 +80,13 @@ public final class MediaAssetsContext: NSObject, PHPhotoLibraryChangeObserver {
     }
     
     public func recentAssets() -> Signal<PHFetchResult<PHAsset>?, NoError> {
+        return self.recentAssets(sortByCreationDate: false)
+    }
+    
+    public func recentAssets(sortByCreationDate: Bool) -> Signal<PHFetchResult<PHAsset>?, NoError> {
         let collections = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
         if let collection = collections.firstObject {
-            return fetchAssets(collection)
+            return fetchAssets(collection, sortByCreationDate: sortByCreationDate)
             |> map(Optional.init)
         } else {
             return .single(nil)

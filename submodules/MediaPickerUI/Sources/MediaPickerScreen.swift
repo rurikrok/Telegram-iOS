@@ -662,7 +662,8 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                                     return .assets(fetchResult: fetchResult, preload: preload, drafts: [], mediaAccess: mediaAccess, cameraAccess: selectedCollection != nil ? nil : cameraAccess)
                                 }
                             } else {
-                                return combineLatest(mediaAssetsContext.recentAssets(), preloadPromise.get(), drafts)
+                                // The chat media grid displays the fetch result in reverse order.
+                                return combineLatest(mediaAssetsContext.recentAssets(sortByCreationDate: mode == .default), preloadPromise.get(), drafts)
                                 |> map { fetchResult, preload, drafts in
                                     return .assets(fetchResult: fetchResult, preload: preload, drafts: drafts, mediaAccess: mediaAccess, cameraAccess: cameraAccess)
                                 }
